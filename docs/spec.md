@@ -38,6 +38,16 @@
 - When: 리포트를 생성하면
 - Then: "TC-003: result 값 'pass'는 허용되지 않습니다 (PASS / FAIL / SKIP)"를 출력하고 종료 코드 1로 끝난다
 
+### AC-7 (정상) 실패율 경고
+- Given: PASS 3건, FAIL 1건인 CSV (실패율 25.0%)
+- When: 리포트를 생성하면
+- Then: 리포트 맨 위에 "경고: 실패율 25.0% (기준 20% 초과)"가 표시된다
+
+### AC-8 (경계) 실패율이 정확히 20%
+- Given: PASS 4건, FAIL 1건인 CSV (실패율 20.0%)
+- When: 리포트를 생성하면
+- Then: 경고가 표시되지 않는다
+
 ## 4. 예외 / 경계
 - 파일이 없음: "파일을 찾을 수 없습니다: (입력한 경로)", 종료 코드 1
 - 빈 파일(0바이트): "빈 파일입니다", 종료 코드 1
@@ -53,10 +63,11 @@
 - 통과율: PASS ÷ (PASS + FAIL) × 100, 소수점 첫째 자리까지 반올림. SKIP은 계산에서 제외
 - 실패 목록: result가 FAIL인 행을 CSV 순서대로 나열한 표 (case_id / title / failure_reason)
 - 필수 열: case_id, title, result
+- 실패율: FAIL ÷ (PASS + FAIL) × 100, 소수점 첫째 자리까지 반올림. SKIP은 계산에서 제외
 
 ## 6. 비기능 요구사항
 - 입력 인코딩: UTF-8 (BOM이 있는 파일도 처리)
-- 1만 행 CSV를 5초 안에 처리한다
+- 1만 행 CSV를 5초 안에 처리한다 (GitHub Codespaces 2코어 기준)
 - 오류 메시지는 한국어 (constitution 원칙 III)
 
 ## 7. 범위 밖
