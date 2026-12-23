@@ -51,7 +51,7 @@
 |-----------|----------------|------|
 | I. Python 표준 라이브러리 전용 | `research.md`, `data-model.md`, `contracts/cli-contract.md` 어디에도 서드파티 패키지 참조 없음 | PASS |
 | II. unittest 자동 테스트 필수 | `quickstart.md`에 `python -m unittest` 실행 및 AC-1~AC-10/경계/성능 검증 절차 정의 | PASS |
-| III. 한국어 오류 메시지 | `contracts/cli-contract.md`에 모든 오류 상황의 한국어 메시지 규격 명시 (`argparse` 기본 영어 오류 방지 포함) | PASS |
+| III. 한국어 오류 메시지 | `contracts/cli-contract.md`에 모든 오류 상황의 한국어 메시지 규격 명시 (`sys.argv` 직접 검증으로 기본 영어 오류 방지) | PASS |
 
 게이트 위반 사항 없음.
 

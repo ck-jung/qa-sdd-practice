@@ -50,7 +50,7 @@
 |-----------|------|---------|----------------|
 | `ReportError` | `Exception` | 모든 도메인/입력 오류의 공통 베이스 | 한국어 오류 메시지 |
 | `InputFileError` | `ReportError` | 파일 없음, 빈 파일, 읽기/인코딩 실패 | `"파일을 찾을 수 없습니다: {path}"`, `"빈 파일입니다"`, `"UTF-8 인코딩으로 파일을 읽을 수 없습니다: {path}"`, `"파일을 읽을 수 없습니다: {path}"` |
-| `CsvValidationError` | `ReportError` | 필수 열 누락, 허용되지 않은 `result` 값, 필수 열 부족 행 | `"{col} 열이 없습니다"`, `"{case_id}: result 값 '{result}'는 허용되지 않습니다 (PASS / FAIL / SKIP)"`, `"{row_num}행: 필수 열 값이 누락되었습니다"` |
+| `CsvValidationError` | `ReportError` | 필수 열 누락, 허용되지 않은 `result` 값, 필수 열 부족 행 | `"{col} 열이 없습니다"`, `"{case_id}: result 값 '{result}'는 허용되지 않습니다 (PASS / FAIL / SKIP)"`, `"{row_num}행: 필수 열 값이 누락되었습니다"` (`row_num`은 파일의 줄 번호, 헤더가 1행) |
 
 ## Relationships & Data Flow
 
