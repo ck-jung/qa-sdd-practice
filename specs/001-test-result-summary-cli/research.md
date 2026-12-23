@@ -50,19 +50,21 @@
 - **Decision**:
   - 집계 대상 `target = pass_count + fail_count` (`SKIP` 제외).
   - `target == 0`(데이터 0건 또는 전체 `SKIP`)이면 통과율 문자열은 `"계산 불가 (대상 0건)"`, 실패율 경고는 미표시(AC-5, FR-005).
-  - `target > 0`이면:
-    - 통과율: `pass_count / target * 100` → 소수점 첫째 자리 반올림(`{rate:.1f}%`).
-    - 실패율: `fail_count / target * 100` → 소수점 첫째 자리 반올림(`{rate:.1f}%`).
-    - 경고 여부 판정: 정수 연산 `fail_count * 100 > target * 20`으로 엄밀하게 `20%` 초과 여부를 검사한다.
-- **Rationale**: 부동소수점 오차(`0.2`의 이진 근사 오차 등)로 인해 정확히 20%인 경계 케이스(AC-8)에서 잘못 경고가 뜨는 위험을 원천 차단한다.
+  - `target > 0`이면 표준 라이브러리 `decimal.Decimal`과 `ROUND_HALF_UP`으로 사사오입(`0.05` 이상 올림)해 소수점 첫째 자리까지 반올림한다.
+    - 통과율: `(Decimal(pass_count) * Decimal(100) / Decimal(target)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)` (예: `PASS=1, FAIL=15` → `6.25%` → `"6.3%"`, AC-10).
+    - 실패율: `(Decimal(fail_count) * Decimal(100) / Decimal(target)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)`.
+    - 경고 여부 판정: 화면에 표시하는 반올림 값 기준으로 `fail_rate > Decimal("20.0")`을 검사한다 (예: `20.04%`는 `"20.0%"`로 표시되고 경고 없음).
+- **Rationale**:
+  - 화면 표시 값(`"20.0%"`)과 경고 여부(`"기준 20% 초과"`)가 서로 모순되지 않도록 일치시킨다.
+  - Python 기본 `round()`/`f"{x:.1f}"`는 짝수 반올림(Banker's rounding)이라 `6.25%`가 `"6.2%"`가 되므로, `Decimal` + `ROUND_HALF_UP`을 사용해 이진 부동소수점 오차 없이 사사오입을 정확히 구현한다.
 - **Alternatives considered**:
-  - `round(fail_count / target * 100, 1) > 20.0`: 20.01%~20.04%처럼 반올림 시 `20.0`이 되는 경우와 실제 수학적 비율 `> 20%`의 차이가 발생할 수 있어 정수 비교를 기본으로 한다.
-  - `decimal.Decimal`: 가능하나 이 도메인에서는 정수 교차 곱셈만으로 경계 판정이 완전히 정확하고 단순하다.
+  - 정수 교차 곱셈 `fail_count * 100 > target * 20`: 수학적으로 엄밀하지만 `20.04%`처럼 화면에 `"20.0%"`로 표시되는 값에도 경고가 출력되어 표시 값과 불일치한다.
+  - `float`의 `round()` / `{rate:.1f}`: 짝수 반올림 방식이라 사사오입 요구사항(AC-10: `6.25%` → `"6.3%"`)을 충족하지 못한다.
 
 ## 6. 리포트 출력 형식 및 대량 실패 처리
 
 - **Decision**:
-  - 경고(20% 초과 시에만 리포트 맨 위): `경고: 실패율 {fail_rate:.1f}% (기준 20% 초과)`
+  - 경고(반올림된 표시 실패율이 `20.0%` 초과 시에만 리포트 맨 위): `경고: 실패율 {fail_rate:.1f}% (기준 20% 초과)`
   - 건수 요약: `전체 {total}건: 통과 {pass_count} / 실패 {fail_count} / 건너뜀 {skip_count}`
   - 통과율: `통과율: {pass_rate:.1f}%` 또는 `통과율: 계산 불가 (대상 0건)`
   - 빈 줄 1개 후 실패 목록 섹션:

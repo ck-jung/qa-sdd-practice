@@ -2,7 +2,7 @@
 
 **Feature**: `001-test-result-summary-cli` | **Date**: 2026-12-23 | **Spec**: [spec.md](./spec.md)
 
-표준 라이브러리 `dataclasses`로 불변 데이터 구조를 표현해 파싱 → 집계 → 포매팅 단계 사이의 계약을 명확히 한다. 영구 저장소나 상태 전이는 없다.
+표준 라이브러리 `dataclasses`와 `decimal.Decimal`로 불변 데이터 구조를 표현해 파싱 → 집계 → 포매팅 단계 사이의 계약을 명확히 한다. 영구 저장소나 상태 전이는 없다.
 
 ## Entities
 
@@ -37,9 +37,9 @@
 | `pass_count` | `int` | Yes | `result == "PASS"`인 행 수 (0 이상) |
 | `fail_count` | `int` | Yes | `result == "FAIL"`인 행 수 (0 이상) |
 | `skip_count` | `int` | Yes | `result == "SKIP"`인 행 수 (0 이상) |
-| `pass_rate` | `float \| None` | Yes | `target = pass_count + fail_count`. `target == 0`이면 `None`, 아니면 `pass_count / target * 100` |
-| `fail_rate` | `float \| None` | Yes | `target == 0`이면 `None`, 아니면 `fail_count / target * 100` |
-| `show_failure_warning` | `bool` | Yes | `target > 0 and fail_count * 100 > target * 20` (정확히 20.0%는 `False`) |
+| `pass_rate` | `Decimal \| None` | Yes | `target = pass_count + fail_count`. `target == 0`이면 `None`, 아니면 `pass_count / target * 100`을 `ROUND_HALF_UP` 사사오입으로 소수점 첫째 자리까지 반올림한 값 (예: `6.25%` → `Decimal("6.3")`) |
+| `fail_rate` | `Decimal \| None` | Yes | `target == 0`이면 `None`, 아니면 `fail_count / target * 100`을 `ROUND_HALF_UP` 사사오입으로 소수점 첫째 자리까지 반올림한 값 |
+| `show_failure_warning` | `bool` | Yes | `fail_rate is not None and fail_rate > Decimal("20.0")` (표시 값 기준 판정; `20.0%` 및 `20.04%` → `"20.0%"`는 `False`) |
 | `failures` | `list[FailureEntry]` | Yes | `result == "FAIL"` 행 전체를 CSV 순서대로 보존 (생략 없음, Q1). `fail_count == 0`이면 빈 리스트 `[]` |
 
 ## Exception Types
